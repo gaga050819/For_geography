@@ -73,6 +73,24 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0 0 14px}
 .row input{flex:1 1 90px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .row span{min-width:46px}.row b{color:var(--mut)}
 footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
+.rv{fill:none;stroke:var(--blue);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hit{fill:none;stroke:transparent;stroke-width:9}
+.ft{cursor:pointer}.ft:focus-visible{outline:none}.ft:hover .rv,.ft.on .rv{stroke:var(--acc)}
+.pk{fill:var(--ink)}.ft:hover .pk,.ft.on .pk{fill:var(--acc)}
+.cv{font:700 22px var(--f);margin:0 0 14px}
+.mbs{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;height:200px}
+.mb{display:flex;flex-direction:column;justify-content:flex-end;padding:0;border:0;background:none;cursor:pointer;font-size:12px;color:var(--mut)}
+.mb i{display:block;height:calc(var(--v,0)*6.5px);background:var(--blue);border-radius:3px 3px 0 0;transition:height .5s}
+.mb.on i,.mb:hover i{background:var(--acc)}
+.mb span{padding-top:4px}
+#pt{width:100%;max-width:340px}
+.it{opacity:0;transform:scale(.6);transform-box:fill-box;transform-origin:center;transition:opacity .35s,transform .35s}
+.it.in{opacity:1;transform:none}
+.kr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kr span{font-weight:600}.kr small,.kr b{color:var(--mut);font-weight:400}.kr b{text-align:right}
+.kr i{grid-column:1/-1;height:6px;width:0;border-radius:3px;background:var(--blue);transition:width .6s}
+.kr:hover i{background:var(--acc)}
+#kl{margin-bottom:16px}
 @media(max-width:720px){.hero,.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
@@ -95,10 +113,11 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 <symbol id="i-mountain" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2z"/></symbol>
 <symbol id="i-basalt" viewBox="0 0 24 24"><path d="M3 21V12l3-2 3 2v9M9 21v-6l3-2 3 2v6M15 21V9l3-2 3 2v12M3 21h18"/></symbol>
 <symbol id="i-cliff" viewBox="0 0 24 24"><path d="M3 3h9l-1 5 1.5 4-.5 4H3zM2 20q2.5-2 5 0t5 0 5 0 5 0"/></symbol>
+<symbol id="i-river" viewBox="0 0 24 24"><path d="M2 8q2.5-2 5 0t5 0 5 0 5 0M2 14q2.5-2 5 0t5 0 5 0 5 0M2 20q2.5-2 5 0t5 0 5 0 5 0"/></symbol>
 </svg>
 <header>
 <b>Британія</b>
-<nav><a href="#map">Карта</a><a href="#history">Історія</a><a href="#flag">Прапор</a><a href="#places">Місця</a><a href="#words">Мова</a><a href="#units">Міри</a></nav>
+<nav><a href="#map">Карта</a><a href="#history">Історія</a><a href="#kings">Династії</a><a href="#flag">Прапор</a><a href="#places">Місця</a><a href="#climate">Клімат</a><a href="#food">Сніданок</a><a href="#words">Мова</a><a href="#units">Міри</a></nav>
 <button id="th" aria-label="Змінити тему"></button>
 <i id="bar"></i>
 </header>
@@ -108,12 +127,14 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 <p class="lead">Чотири нації, тисячі років історії й одна чашка чаю на всіх. Торкайся, крути, досліджуй.</p>
 <div class="chips" id="zn"><button class="chip on" data-z="Europe/London">Лондон</button><button class="chip" data-z="Europe/Kyiv">Київ</button></div>
 <p class="dig" id="dg"></p>
+<button id="ch" class="btn">Почути дзвін</button>
 </div>
 <svg id="ck" viewBox="-100 -100 200 200" role="img" aria-label="Годинник"></svg>
 </section></div>
 <section id="map">
 <h2>Карта</h2>
-<p class="lead">Схематична карта: обери країну або місто.</p>
+<p class="lead">Схематична карта: обери країну, місто, річку чи вершину.</p>
+<div id="ly" class="chips"><button class="chip on" data-l="ly-c">Міста</button><button class="chip on" data-l="ly-r">Річки</button><button class="chip on" data-l="ly-p">Вершини</button></div>
 <div class="two"><svg id="mp" viewBox="0 0 250 365" aria-label="Карта Британії"></svg><aside id="info" class="card" aria-live="polite"></aside></div>
 </section>
 <section id="history">
@@ -123,6 +144,12 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 <input id="rg" type="range" min="0" max="9" value="0" aria-label="Рік">
 <div id="tc" class="chips"></div>
 <button id="ap" class="btn">Автопрогляд</button>
+</section>
+<section id="kings">
+<h2>Королівські династії</h2>
+<p class="lead">Обери дім — і побачиш, хто правив і як довго. Можна впорядкувати за тривалістю.</p>
+<div id="kh" class="chips"></div>
+<div class="card"><p id="kd" class="lead"></p><div id="kl"></div><p><button id="ks" class="btn">Сортувати за тривалістю</button></p></div>
 </section>
 <section id="flag">
 <h2>Збери Union Jack</h2>
@@ -146,6 +173,34 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 <p class="lead">Фільтруй за темою, а на картку тисни — з’явиться цікавий факт.</p>
 <div id="lf" class="chips"></div>
 <div id="lg" class="cards"></div>
+</section>
+<section id="climate">
+<h2>Клімат</h2>
+<p class="lead">Обери місто й торкайся стовпчиків: побачиш типовий денний максимум температури, приблизно.</p>
+<div id="cc" class="chips"></div>
+<div class="card"><p id="cv" class="cv"></p><div id="cb" class="mbs"></div></div>
+</section>
+<section id="food">
+<h2>Англійський сніданок</h2>
+<p class="lead">Клади на тарілку все, що любиш, або збери повну порцію одним дотиком.</p>
+<div class="two">
+<svg id="pt" viewBox="0 0 200 200" role="img" aria-label="Тарілка зі сніданком">
+<circle cx="100" cy="100" r="96" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>
+<circle cx="100" cy="100" r="76" fill="none" stroke="var(--line)"/>
+<g id="p-egg" class="it"><ellipse cx="76" cy="72" rx="26" ry="20" fill="#fff" stroke="#c9bfa5"/><circle cx="76" cy="72" r="8" fill="#e8a317"/></g>
+<g id="p-bacon" class="it"><path d="M104 46q9-9 18 0t18 0 18 0M104 58q9-9 18 0t18 0 18 0" fill="none" stroke="#b5412f" stroke-width="7" stroke-linecap="round"/></g>
+<g id="p-sausage" class="it"><rect x="112" y="76" width="54" height="13" rx="6.5" fill="#9a4a28" transform="rotate(18 139 82)"/><rect x="108" y="96" width="54" height="13" rx="6.5" fill="#a85a34" transform="rotate(18 135 102)"/></g>
+<g id="p-beans" class="it"><path d="M44 112q8-16 30-10 18 6 12 24-10 12-30 8-14-6-12-22z" fill="#c4622d"/></g>
+<g id="p-toast" class="it"><rect x="112" y="124" width="42" height="42" rx="9" fill="#e5c07b" stroke="#a9772e" stroke-width="3"/></g>
+<g id="p-tomato" class="it"><circle cx="76" cy="152" r="17" fill="#c8372d"/><path d="M76 138v28M62 152h28" stroke="#f1c9c4" stroke-width="2"/></g>
+<g id="p-mush" class="it"><path d="M84 172q13-22 26 0z" fill="#b99a7a"/></g>
+</svg>
+<div>
+<div id="fi" class="chips"></div>
+<p><button id="fa2" class="btn">Усе на тарілку</button> <button id="fc2" class="btn">Очистити</button></p>
+<p id="fk" class="lead"></p>
+</div>
+</div>
 </section>
 <section id="words">
 <h2>Британська англійська</h2>
@@ -200,15 +255,19 @@ const C=[
 ];
 const X=(a,b)=>[((a+8.5)*23.2).toFixed(1),((59-b)*40).toFixed(1)];
 const pts=s=>s.split(' ').map(p=>{const[a,b]=p.split(',');return X(+a,+b)}).join(' ');
+const R=[['Темза','346 км','Найдовша річка, що повністю тече в Англії; на ній стоїть Лондон.','-2,51.7 -1.25,51.75 -0.97,51.46 -0.5,51.45 -0.12,51.5 0.3,51.47 0.8,51.5'],['Северн','354 км','Найдовша річка Британії; впадає в Брістольську затоку.','-3.75,52.47 -3.15,52.66 -2.75,52.71 -2.22,52.19 -2.25,51.86 -2.65,51.6']];
+const P=[['Бен-Невіс',1345,-5,56.8,'Найвища вершина Британії, Шотландія.'],['Сноудон',1085,-4.08,53.07,'Найвища гора Уельсу.'],['Скофел-Пайк',978,-3.21,54.45,'Найвища гора Англії, Озерний край.'],['Слів-Донард',850,-5.92,54.18,'Найвища гора Північної Ірландії.']];
+const km=(la,lo)=>{const r=Math.PI/180,a=Math.sin((la-50.45)*r/2)**2+Math.cos(50.45*r)*Math.cos(la*r)*Math.sin((lo-30.52)*r/2)**2;return Math.round(6371*2*Math.asin(Math.sqrt(a))/10)*10};
 const mp=$('#mp'),info=$('#info');
-mp.innerHTML=N.map((r,i)=>`<polygon class="reg" data-i="${i}" tabindex="0" role="button" aria-label="${r.n}" points="${pts(r.d)}"/>`).join('')+C.map((c,i)=>{const[x,y]=X(c[1],c[2]);return `<g class="cg" data-c="${i}" tabindex="0" role="button" aria-label="${c[0]}"><circle cx="${x}" cy="${y}" r="9" fill="transparent"/><circle class="city" cx="${x}" cy="${y}" r="3.6"/><text x="${+x+(c[3]?-7:7)}" y="${+y+2.6}" text-anchor="${c[3]?'end':'start'}">${c[0]}</text></g>`}).join('');
+mp.innerHTML=N.map((r,i)=>`<polygon class="reg" data-i="${i}" tabindex="0" role="button" aria-label="${r.n}" points="${pts(r.d)}"/>`).join('')+'<g id="ly-r">'+R.map((r,i)=>`<g class="ft" data-k="r${i}" tabindex="0" role="button" aria-label="${r[0]}"><polyline class="hit" points="${pts(r[3])}"/><polyline class="rv" points="${pts(r[3])}"/></g>`).join('')+'</g><g id="ly-p">'+P.map((p,i)=>{const[x,y]=X(p[2],p[3]);return `<g class="ft" data-k="p${i}" tabindex="0" role="button" aria-label="${p[0]}"><circle cx="${x}" cy="${y}" r="9" fill="transparent"/><path class="pk" d="M${x} ${y-4.5}l4 7h-8z"/></g>`}).join('')+'</g><g id="ly-c">'+C.map((c,i)=>{const[x,y]=X(c[1],c[2]);return `<g class="cg" data-c="${i}" tabindex="0" role="button" aria-label="${c[0]}"><circle cx="${x}" cy="${y}" r="9" fill="transparent"/><circle class="city" cx="${x}" cy="${y}" r="3.6"/><text x="${+x+(c[3]?-7:7)}" y="${+y+2.6}" text-anchor="${c[3]?'end':'start'}">${c[0]}</text></g>`}).join('')+'</g>';
 mp.onclick=e=>{
-const r=e.target.closest('.reg'),c=e.target.closest('.cg');
-if(!r&&!c)return;
+const r=e.target.closest('.reg'),c=e.target.closest('.cg'),f=e.target.closest('.ft');
+if(!r&&!c&&!f)return;
 mp.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
-(r||c).classList.add('on');
+(r||c||f).classList.add('on');
 if(r){const o=N[r.dataset.i];info.innerHTML=`<h3>${ic(o.e)} ${o.n}</h3><dl><dt>Столиця</dt><dd>${o.c}</dd><dt>Населення</dt><dd>${o.p}</dd><dt>Мови</dt><dd>${o.l}</dd><dt>Покровитель</dt><dd>${o.s}</dd></dl><p>${o.t}</p>`}
-else{const o=C[c.dataset.c];info.innerHTML=`<h3>${ic('pin')} ${o[0]}</h3><p>${o[4]}</p>`}
+else if(c){const o=C[c.dataset.c];info.innerHTML=`<h3>${ic('pin')} ${o[0]}</h3><p>${o[4]}</p><p>Від Києва по прямій: ≈ ${km(o[2],o[1]).toLocaleString('uk-UA')} км.</p>`}
+else{const k=f.dataset.k,o=(k[0]==='r'?R:P)[+k.slice(1)];info.innerHTML=k[0]==='r'?`<h3>${ic('river')} ${o[0]}</h3><p>${o[1]}. ${o[2]}</p>`:`<h3>${ic('mountain')} ${o[0]}</h3><p>${o[1]} м. ${o[4]}</p>`}
 };
 mp.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mp.onclick(e)}};
 mp.querySelector('.reg').dispatchEvent(new MouseEvent('click',{bubbles:true}));
@@ -269,6 +328,63 @@ s1.textContent=a;s2.textContent=b;x.value=1;y.value=nf(k);
 x.oninput=()=>{y.value=nf(x.value*k)};
 y.oninput=()=>{x.value=nf(y.value/k)};
 });
+
+$('#ly').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=!b.classList.contains('on');b.classList.toggle('on',v);$('#'+b.dataset.l).style.display=v?'':'none'};
+
+let ac=null;
+const chime=()=>{
+const btn=$('#ch');
+if(ac){ac.close();ac=null;btn.textContent='Почути дзвін';return}
+const ctx=ac=new(window.AudioContext||window.webkitAudioContext)(),n=now().getHours()%12||12,t0=ctx.currentTime;
+const bell=(f,t,d)=>[1,2.4].forEach((m,k)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3/(k+1),t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d)});
+[415.3,370,329.6,246.9].forEach((f,i)=>bell(f,t0+i*.75,2.4));
+for(let i=0;i<n;i++)bell(164.8,t0+3.6+i*1.6,3);
+btn.textContent='Зупинити дзвін';
+setTimeout(()=>{if(ac===ctx){ctx.close();ac=null;btn.textContent='Почути дзвін'}},(3.6+n*1.6+3)*1000)
+};
+$('#ch').onclick=chime;
+
+const Y=new Date().getFullYear();
+const K=[
+['Тюдори','Генріх VIII розірвав зв’язок із Римом, а за Єлизавети I країна пережила золоту добу театру й мореплавства.',[['Генріх VII',1485,1509],['Генріх VIII',1509,1547],['Едуард VI',1547,1553],['Марія I',1553,1558],['Єлизавета I',1558,1603]]],
+['Стюарти','Час громадянської війни, республіки Кромвеля, пожежі Лондона та унії Англії з Шотландією.',[['Яків I',1603,1625],['Карл I',1625,1649],['Карл II',1660,1685],['Яків II',1685,1688],['Вільгельм III',1689,1702],['Анна',1702,1714]]],
+['Ганновери','Епоха промислової революції та імперії; Вікторія правила понад шістдесят років.',[['Георг I',1714,1727],['Георг II',1727,1760],['Георг III',1760,1820],['Георг IV',1820,1830],['Вільгельм IV',1830,1837],['Вікторія',1837,1901]]],
+['Віндзори','До 1917 року дім звався Саксен-Кобург-Готським; назву Віндзор він узяв під час Першої світової.',[['Едуард VII',1901,1910],['Георг V',1910,1936],['Едуард VIII',1936,1936],['Георг VI',1936,1952],['Єлизавета II',1952,2022],['Карл III',2022,0]]]
+];
+let ki=0,ks=0;
+const paintK=()=>{
+const[,d,ls]=K[ki],a=ls.slice(),len=r=>(r[2]||Y)-r[1];
+if(ks)a.sort((x,y)=>len(y)-len(x));
+$('#kd').textContent=d;
+const l=$('#kl');
+l.innerHTML=a.map(r=>`<div class="kr"><span>${r[0]}</span><b>${len(r)<1?'&lt;1':'≈ '+len(r)} р.</b><small>${r[1]}–${r[2]||''}</small><i data-w="${Math.max(len(r)/70*100,1.5)}"></i></div>`).join('');
+l.offsetWidth;
+$$('#kl i').forEach(i=>{i.style.width=i.dataset.w+'%'})
+};
+$('#kh').innerHTML=K.map((k,i)=>`<button class="chip${i?'':' on'}" data-i="${i}">${k[0]}</button>`).join('');
+$('#kh').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;ki=+b.dataset.i;$$('#kh .chip').forEach(c=>c.classList.toggle('on',c===b));paintK()};
+$('#ks').onclick=function(){ks=1-ks;this.textContent=ks?'Сортувати за часом':'Сортувати за тривалістю';paintK()};
+paintK();
+
+const M=[...Array(12)].map((_,i)=>new Date(2024,i,1).toLocaleString('uk-UA',{month:'long'}));
+const CL=[['Лондон',[8,9,12,15,18,21,24,24,21,16,12,9]],['Единбург',[7,7,9,12,15,17,19,19,16,13,9,7]],['Кардіфф',[8,9,11,14,17,20,22,22,19,15,11,9]],['Белфаст',[7,8,10,12,16,18,19,19,17,13,10,8]]];
+let ci=0,mi=6;
+$('#cb').innerHTML=M.map((m,i)=>`<button class="mb" data-i="${i}" aria-label="${m}"><i></i><span>${m.slice(0,3)}</span></button>`).join('');
+const paintC=()=>{const v=CL[ci][1];$$('#cb .mb').forEach((b,i)=>{b.firstChild.style.setProperty('--v',v[i]);b.classList.toggle('on',i===mi)});$('#cv').textContent=`${CL[ci][0]}, ${M[mi]}: ≈ ${v[mi]} °C`};
+$('#cc').innerHTML=CL.map((c,i)=>`<button class="chip${i?'':' on'}" data-i="${i}">${c[0]}</button>`).join('');
+$('#cc').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;ci=+b.dataset.i;$$('#cc .chip').forEach(c=>c.classList.toggle('on',c===b));paintC()};
+const pickM=e=>{const b=e.target.closest('.mb');if(b){mi=+b.dataset.i;paintC()}};
+$('#cb').onclick=pickM;$('#cb').onmouseover=pickM;
+paintC();
+
+const FD=[['egg','Яйця'],['bacon','Бекон'],['sausage','Ковбаски'],['beans','Квасоля'],['toast','Тост'],['tomato','Помідор'],['mush','Гриби']];
+const upd=()=>{const n=$$('#fi .chip.on').length;$('#fk').textContent=n===FD.length?'Це повний англійський сніданок. Смачного!':`На тарілці: ${n} з ${FD.length}`};
+const setF=(b,v)=>{b.classList.toggle('on',v);$('#p-'+b.dataset.f).classList.toggle('in',v)};
+$('#fi').innerHTML=FD.map(f=>`<button class="chip" data-f="${f[0]}">${f[1]}</button>`).join('');
+$('#fi').onclick=e=>{const b=e.target.closest('.chip');if(b){setF(b,!b.classList.contains('on'));upd()}};
+$('#fa2').onclick=()=>$$('#fi .chip').forEach((b,i)=>setTimeout(()=>{setF(b,true);upd()},i*150));
+$('#fc2').onclick=()=>{$$('#fi .chip').forEach(b=>setF(b,false));upd()};
+upd();
 </script>
 </body>
 </html>
