@@ -91,6 +91,17 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 .kr i{grid-column:1/-1;height:6px;width:0;border-radius:3px;background:var(--blue);transition:width .6s}
 .kr:hover i{background:var(--acc)}
 #kl{margin-bottom:16px}
+select,input[type=search]{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=search]{width:100%;max-width:360px;margin-bottom:14px;background:var(--card)}
+.route{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:20px}
+.route label{display:flex;gap:8px;align-items:center}
+.route .cv{flex-basis:100%;margin:0;font-size:19px}
+.rl{stroke:var(--acc);stroke-width:1.4;stroke-dasharray:4 3;pointer-events:none}
+.rt{min-height:3.4em;margin:14px 0 0;color:var(--mut);max-width:46ch}
+.col .chip{text-align:left;border-radius:14px}
+#sr strong{font-size:20px}
+.up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--acc);background:var(--card);color:var(--acc);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+.up.show{opacity:1;pointer-events:auto}
 @media(max-width:720px){.hero,.two{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
@@ -114,10 +125,11 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 <symbol id="i-basalt" viewBox="0 0 24 24"><path d="M3 21V12l3-2 3 2v9M9 21v-6l3-2 3 2v6M15 21V9l3-2 3 2v12M3 21h18"/></symbol>
 <symbol id="i-cliff" viewBox="0 0 24 24"><path d="M3 3h9l-1 5 1.5 4-.5 4H3zM2 20q2.5-2 5 0t5 0 5 0 5 0"/></symbol>
 <symbol id="i-river" viewBox="0 0 24 24"><path d="M2 8q2.5-2 5 0t5 0 5 0 5 0M2 14q2.5-2 5 0t5 0 5 0 5 0M2 20q2.5-2 5 0t5 0 5 0 5 0"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
 </svg>
 <header>
 <b>Британія</b>
-<nav><a href="#map">Карта</a><a href="#history">Історія</a><a href="#kings">Династії</a><a href="#flag">Прапор</a><a href="#places">Місця</a><a href="#climate">Клімат</a><a href="#food">Сніданок</a><a href="#words">Мова</a><a href="#units">Міри</a></nav>
+<nav><a href="#map">Карта</a><a href="#history">Історія</a><a href="#kings">Династії</a><a href="#flag">Прапор</a><a href="#places">Місця</a><a href="#climate">Клімат</a><a href="#food">Сніданок</a><a href="#words">Мова</a><a href="#say">Шифр</a><a href="#units">Міри</a></nav>
 <button id="th" aria-label="Змінити тему"></button>
 <i id="bar"></i>
 </header>
@@ -127,7 +139,8 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 <p class="lead">Чотири нації, тисячі років історії й одна чашка чаю на всіх. Торкайся, крути, досліджуй.</p>
 <div class="chips" id="zn"><button class="chip on" data-z="Europe/London">Лондон</button><button class="chip" data-z="Europe/Kyiv">Київ</button></div>
 <p class="dig" id="dg"></p>
-<button id="ch" class="btn">Почути дзвін</button>
+<button id="ch" class="btn">Почути дзвін</button> <button id="rf" class="btn">Випадковий факт</button>
+<p id="rt" class="rt"></p>
 </div>
 <svg id="ck" viewBox="-100 -100 200 200" role="img" aria-label="Годинник"></svg>
 </section></div>
@@ -135,7 +148,9 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 <h2>Карта</h2>
 <p class="lead">Схематична карта: обери країну, місто, річку чи вершину.</p>
 <div id="ly" class="chips"><button class="chip on" data-l="ly-c">Міста</button><button class="chip on" data-l="ly-r">Річки</button><button class="chip on" data-l="ly-p">Вершини</button></div>
+<p><button id="tour" class="btn">Тур по карті</button></p>
 <div class="two"><svg id="mp" viewBox="0 0 250 365" aria-label="Карта Британії"></svg><aside id="info" class="card" aria-live="polite"></aside></div>
+<div class="card route"><label>Звідки <select id="ra"></select></label><label>Куди <select id="rb"></select></label><p id="rd" class="cv"></p></div>
 </section>
 <section id="history">
 <h2>Подорож крізь століття</h2>
@@ -171,8 +186,10 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 <section id="places">
 <h2>Місця, які варто побачити</h2>
 <p class="lead">Фільтруй за темою, а на картку тисни — з’явиться цікавий факт.</p>
+<input id="ls" type="search" placeholder="Пошук місць" aria-label="Пошук місць">
 <div id="lf" class="chips"></div>
 <div id="lg" class="cards"></div>
+<p id="le" class="lead" hidden>Нічого не знайдено.</p>
 </section>
 <section id="climate">
 <h2>Клімат</h2>
@@ -208,12 +225,18 @@ footer{padding:32px 20px 56px;text-align:center;color:var(--mut);font-size:14px}
 <div id="fw" class="fcs"></div>
 <button id="fa" class="btn">Перевернути всі</button>
 </section>
+<section id="say">
+<h2>Британський шифр</h2>
+<p class="lead">Британці ввічливі — іноді надто. Обери фразу й дізнайся, що вона означає насправді.</p>
+<div class="two"><div id="sl" class="chips col"></div><div id="sr" class="card"></div></div>
+</section>
 <section id="units">
 <h2>Міри по-британськи</h2>
 <p class="lead">Змінюй будь-яке поле — друге перерахується саме. Британська пінта — 568 мл.</p>
 <div id="un" class="card"></div>
 </section>
 <footer>Цифри округлені, карта схематична. Зроблено з любов’ю до Британії.</footer>
+<button id="up" class="up" aria-label="Нагору"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg></button>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
@@ -257,7 +280,8 @@ const X=(a,b)=>[((a+8.5)*23.2).toFixed(1),((59-b)*40).toFixed(1)];
 const pts=s=>s.split(' ').map(p=>{const[a,b]=p.split(',');return X(+a,+b)}).join(' ');
 const R=[['Темза','346 км','Найдовша річка, що повністю тече в Англії; на ній стоїть Лондон.','-2,51.7 -1.25,51.75 -0.97,51.46 -0.5,51.45 -0.12,51.5 0.3,51.47 0.8,51.5'],['Северн','354 км','Найдовша річка Британії; впадає в Брістольську затоку.','-3.75,52.47 -3.15,52.66 -2.75,52.71 -2.22,52.19 -2.25,51.86 -2.65,51.6']];
 const P=[['Бен-Невіс',1345,-5,56.8,'Найвища вершина Британії, Шотландія.'],['Сноудон',1085,-4.08,53.07,'Найвища гора Уельсу.'],['Скофел-Пайк',978,-3.21,54.45,'Найвища гора Англії, Озерний край.'],['Слів-Донард',850,-5.92,54.18,'Найвища гора Північної Ірландії.']];
-const km=(la,lo)=>{const r=Math.PI/180,a=Math.sin((la-50.45)*r/2)**2+Math.cos(50.45*r)*Math.cos(la*r)*Math.sin((lo-30.52)*r/2)**2;return Math.round(6371*2*Math.asin(Math.sqrt(a))/10)*10};
+const hav=(a,b,c,d)=>{const r=Math.PI/180,h=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return Math.round(12742*Math.asin(Math.sqrt(h))/10)*10};
+const km=(la,lo)=>hav(50.45,30.52,la,lo);
 const mp=$('#mp'),info=$('#info');
 mp.innerHTML=N.map((r,i)=>`<polygon class="reg" data-i="${i}" tabindex="0" role="button" aria-label="${r.n}" points="${pts(r.d)}"/>`).join('')+'<g id="ly-r">'+R.map((r,i)=>`<g class="ft" data-k="r${i}" tabindex="0" role="button" aria-label="${r[0]}"><polyline class="hit" points="${pts(r[3])}"/><polyline class="rv" points="${pts(r[3])}"/></g>`).join('')+'</g><g id="ly-p">'+P.map((p,i)=>{const[x,y]=X(p[2],p[3]);return `<g class="ft" data-k="p${i}" tabindex="0" role="button" aria-label="${p[0]}"><circle cx="${x}" cy="${y}" r="9" fill="transparent"/><path class="pk" d="M${x} ${y-4.5}l4 7h-8z"/></g>`}).join('')+'</g><g id="ly-c">'+C.map((c,i)=>{const[x,y]=X(c[1],c[2]);return `<g class="cg" data-c="${i}" tabindex="0" role="button" aria-label="${c[0]}"><circle cx="${x}" cy="${y}" r="9" fill="transparent"/><circle class="city" cx="${x}" cy="${y}" r="3.6"/><text x="${+x+(c[3]?-7:7)}" y="${+y+2.6}" text-anchor="${c[3]?'end':'start'}">${c[0]}</text></g>`}).join('')+'</g>';
 mp.onclick=e=>{
@@ -311,7 +335,9 @@ const L=[
 ];
 $('#lf').innerHTML=['Усі',...new Set(L.map(x=>x[2]))].map((t,i)=>`<button class="chip${i?'':' on'}">${t}</button>`).join('');
 $('#lg').innerHTML=L.map(x=>`<button class="card pl" data-t="${x[2]}" aria-expanded="false">${ic(x[1])}<strong>${x[0]}</strong><small>${x[2]}</small><p>${x[3]}</p></button>`).join('');
-$('#lf').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#lf .chip').forEach(c=>c.classList.toggle('on',c===b));$$('.pl').forEach(p=>p.hidden=b.textContent!=='Усі'&&p.dataset.t!==b.textContent)};
+const flt=()=>{const t=$('#lf .on').textContent,q=$('#ls').value.trim().toLowerCase();$$('.pl').forEach(p=>{p.hidden=(t!=='Усі'&&p.dataset.t!==t)||!p.textContent.toLowerCase().includes(q)});$('#le').hidden=!!$$('.pl:not([hidden])').length};
+$('#lf').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#lf .chip').forEach(c=>c.classList.toggle('on',c===b));flt()};
+$('#ls').oninput=flt;
 $('#lg').onclick=e=>{const p=e.target.closest('.pl');if(!p)return;p.setAttribute('aria-expanded',p.classList.toggle('open'))};
 
 const W=[['lift','elevator','ліфт'],['flat','apartment','квартира'],['biscuit','cookie','печиво'],['crisps','chips','чипси'],['lorry','truck','вантажівка'],['boot','trunk','багажник'],['petrol','gas','бензин'],['queue','line','черга'],['jumper','sweater','светр'],['pavement','sidewalk','тротуар'],['rubbish','trash','сміття'],['holiday','vacation','відпустка']];
@@ -385,6 +411,39 @@ $('#fi').onclick=e=>{const b=e.target.closest('.chip');if(b){setF(b,!b.classList
 $('#fa2').onclick=()=>$$('#fi .chip').forEach((b,i)=>setTimeout(()=>{setF(b,true);upd()},i*150));
 $('#fc2').onclick=()=>{$$('#fi .chip').forEach(b=>setF(b,false));upd()};
 upd();
+
+$('#ra').innerHTML=$('#rb').innerHTML=C.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+$('#rb').value=1;
+mp.insertAdjacentHTML('beforeend','<line id="rl" class="rl"/>');
+const route=()=>{
+const a=C[$('#ra').value],b=C[$('#rb').value],l=$('#rl'),[x1,y1]=X(a[1],a[2]),[x2,y2]=X(b[1],b[2]),n=hav(a[2],a[1],b[2],b[1]);
+l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+l.style.display=a===b?'none':'';
+$('#rd').textContent=a===b?'Обери два різні міста.':`${a[0]} — ${b[0]}: ≈ ${n.toLocaleString('uk-UA')} км по прямій, або ≈ ${Math.round(n/1.609).toLocaleString('uk-UA')} миль`
+};
+$('#ra').onchange=$('#rb').onchange=route;
+route();
+
+let tv=0;
+$('#tour').onclick=function(){
+if(tv){clearInterval(tv);tv=0;this.textContent='Тур по карті';return}
+const s=$$('#mp .reg,#mp .ft,#mp .cg');let i=0;
+const step=()=>s[i++%s.length].dispatchEvent(new MouseEvent('click',{bubbles:true}));
+step();tv=setInterval(step,2400);this.textContent='Зупинити тур'
+};
+
+const FT=['Лондонське метро відкрили 1863 року — це найстаріше метро у світі.','У Букінгемському палаці 775 кімнат.','Гринвіцький меридіан, нульова довгота, проходить через Лондон.','Оксфордський університет навчає студентів уже понад вісім століть.','Єдиний сухопутний кордон Британії — з Ірландією, на острові Ірландія.','Единбург першим у світі отримав звання Міста літератури ЮНЕСКО.','Червону телефонну будку K2 розробив архітектор Джайлз Гілберт Скотт.','Британська пінта — 568 мл, вона більша за американську.','Рух у Британії лівосторонній, а кермо в автомобілях праворуч.'];
+let fi=-1;
+$('#rf').onclick=()=>{let n;do n=Math.floor(Math.random()*FT.length);while(n===fi);fi=n;const p=$('#rt');p.textContent=FT[n];p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')};
+
+const SY=[['«Не так уже й погано»','Це добре, навіть дуже.'],['«З усією повагою…»','Ви помиляєтеся.'],['«Я це врахую»','Нічого з цим не робитиму.'],['«Дуже цікаво»','Я не згоден або мені нудно.'],['«Може, якось пообідаємо?»','Навряд чи ми ще побачимось.'],['«Трішки дощить»','Це справжня злива.']];
+$('#sl').innerHTML=SY.map((s,i)=>`<button class="chip${i?'':' on'}" data-i="${i}">${s[0]}</button>`).join('');
+const sh=i=>{const c=$('#sr');c.innerHTML=`<p>Британець каже:</p><strong>${SY[i][0]}</strong><p>Насправді це означає:</p><h3>${SY[i][1]}</h3>`;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')};
+$('#sl').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$('#sl .chip').forEach(c=>c.classList.toggle('on',c===b));sh(+b.dataset.i)};
+sh(0);
+
+addEventListener('scroll',()=>$('#up').classList.toggle('show',scrollY>700),{passive:true});
+$('#up').onclick=()=>scrollTo({top:0});
 </script>
 </body>
 </html>
